@@ -1,0 +1,70 @@
+dn: ou=Grups,dc=smx-coop,dc=local
+objectClass: organizationalUnit
+ou: Grups
+
+dn: ou=Usuaris,dc=smx-coop,dc=local
+objectClass: organizationalUnit
+ou: Usuaris
+
+dn: cn=Administradors,ou=Grups,dc=smx-coop,dc=local
+objectClass: posixGroup
+cn: Administradors
+gidNumber: 2001
+
+dn: cn=Treballadors,ou=Grups,dc=smx-coop,dc=local
+objectClass: posixGroup
+cn: Treballadors
+gidNumber: 2002
+
+dn: cn=Administracio,ou=Grups,dc=smx-coop,dc=local
+objectClass: posixGroup
+cn: Administracio
+gidNumber: 2003
+
+dn: uid=admin.coop,ou=Usuaris,dc=smx-coop,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+objectClass: shadowAccount
+uid: admin.coop
+sn: Cooperativa
+givenName: Admin
+cn: Admin Cooperativa
+displayName: Admin Cooperativa
+mail: admin.coop@smx-coop.local
+uidNumber: 3001
+gidNumber: 2001
+loginShell: /bin/bash
+homeDirectory: /home/admin.coop
+userPassword: {SSHA}HwmQHP36slOzTNVRSveAr1UZ/LU45rVA
+
+dn: uid=treballador1,ou=Usuaris,dc=smx-coop,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+objectClass: shadowAccount
+uid: treballador1
+sn: SMX
+givenName: Treballador1
+cn: Treballador1 SMX
+displayName: Treballador1 SMX
+mail: treballador1@smx-coop.local
+uidNumber: 3002
+gidNumber: 2002
+loginShell: /bin/bash
+homeDirectory: /home/treballador1
+userPassword: {SSHA}HwmQHP36slOzTNVRSveAr1UZ/LU45rVA
+
+dn: uid=admin1,ou=Usuaris,dc=smx-coop,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+objectClass: shadowAccount
+uid: admin1
+sn: SMX
+givenName: Administracio1
+cn: Administracio1 SMX
+displayName: Administracio1 SMX
+mail: admin1@smx-coop.local
+uidNumber: 3003
+gidNumber: 2003
+loginShell: /bin/bash
+homeDirectory: /home/admin1
+userPassword: {SSHA}HwmQHP36slOzTNVRSveAr1UZ/LU45rVA
