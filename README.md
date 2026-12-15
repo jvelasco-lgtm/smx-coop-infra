@@ -1,41 +1,22 @@
-# smx-coop-infra
+# SMX-Coop · Infraestructura TIC Integral (IsardVDI · Ubuntu 26.04 LTS)
 
-Infraestructura multi-VLAN desplegada sobre **IsardVDI** para **SMX-Coop** (Fase 5).
+## Misión y Objetivo
+Diseñar, virtualizar, desplegar y automatizar toda la infraestructura de red, servidores, seguridad y servicios colaborativos de una cooperativa tecnológica, simulando un entorno de producción real con estándares empresariales.
 
-## Componentes desplegados
-- **smx-router** (`192.168.40.129` WAN, gateways VLAN 10 `192.168.10.1`, VLAN 20 `192.168.20.1`, VLAN 30 `192.168.30.1`): encaminamiento inter-VLAN, NAT y `dnsmasq` (`smx-coop.local`, DHCP VLAN 20).
-- **smx-dir-mgmt** (`192.168.10.10/24` VLAN 10): servidor OpenLDAP (`dc=smx-coop,dc=local`) con OUs (`Grups`, `Usuaris`), grupos (`Administradors`, `Treballadors`, `Administracio`) y usuarios de prueba.
-- **smx-web-dmz** (`192.168.30.10/24` VLAN 30): servidor web Nginx (`web.smx-coop.local`) con portal corporativo y endpoint `/api/contacte`.
-- **smx-client-desktop** (`192.168.20.x/24` DHCP en VLAN 20): cliente Ubuntu Desktop para validación de resolución DNS interna, navegación web, autenticación LDAP y pruebas de formulario de contacto.
+- **Plataforma de virtualización:** IsardVDI
+- **Sistema operativo base:** Ubuntu 26.04 LTS (`ubuntu-26.04-live-server-amd64` y `ubuntu-26.04-desktop-amd64`)
+- **Repositorio oficial:** https://github.com/jvelasco-lgtm/smx-coop-infra
 
----
-
-## 1.4 Definición de VLANs y direccionamiento IP
-
-| Zona / VLAN | Subred / Máscara | Gateway (`smx-router`) | Rol / Nodos principales |
+## Topología Multi-VLAN y Máquinas Virtuales (IsardVDI)
+| Máquina Virtual | Plantilla IsardVDI | Redes asignadas | Rol / Servicios |
 | :--- | :--- | :--- | :--- |
-| **WAN** | `192.168.40.0/24` (IP `192.168.40.129`) | Salida NAT / WAN | `smx-router` (salida exterior) |
-| **VLAN 10 (MGMT)** | `192.168.10.0/24` | `192.168.10.1` | `smx-dir-mgmt` (`192.168.10.10/24`, OpenLDAP `dc=smx-coop,dc=local`) |
-| **VLAN 20 (LAN)** | `192.168.20.0/24` | `192.168.20.1` | DHCP (`dnsmasq`), clientes LAN / Ubuntu Desktop |
-| **VLAN 30 (DMZ)** | `192.168.30.0/24` | `192.168.30.1` | `smx-web-dmz` (`192.168.30.10/24`, Nginx `web.smx-coop.local`, `/api/contacte`) |
+| `smx-router` | `ubuntu-26.04-live-server-amd64` | `Default` (WAN) + `Personal1` (VLAN 10) + `Personal2` (VLAN 20) + `Personal3` (VLAN 30) | Enrutamiento inter-VLAN, NAT, cortafuegos, DHCP y DNS (`smx-coop.local`) |
+| `smx-dir-mgmt` | `ubuntu-26.04-live-server-amd64` | `Personal1` (VLAN 10 MGMT) | Directorio centralizado (OpenLDAP / FreeIPA), gestión interna |
+| `smx-web-dmz` | `ubuntu-26.04-live-server-amd64` | `Personal3` (VLAN 30 DMZ) | Servidor Web (`Nginx`), aplicación/tienda y API `/api/contacte` |
+| `smx-client-desktop` | `ubuntu-26.04-desktop-amd64` | `Personal2` (VLAN 20 LAN) | Estación cliente de pruebas y validación |
 
----
-
-## 1.5 Matriz de seguridad entre zonas
-
-| Origen \ Destino | **WAN (`192.168.40.129`)** | **VLAN 10 · MGMT (`192.168.10.0/24`)** | **VLAN 20 · LAN (`192.168.20.0/24`)** | **VLAN 30 · DMZ (`192.168.30.0/24`)** |
-| :--- | :--- | :--- | :--- | :--- |
-| **WAN** | — | **DENY** | **DENY** | **ALLOW** TCP 80, 443 (`smx-web-dmz`) |
-| **VLAN 10 (MGMT)** | **ALLOW** (NAT / paquetes) | **ALLOW** (gestión / OpenLDAP) | **ALLOW** (administración / pruebas) | **ALLOW** (administración / pruebas) |
-| **VLAN 20 (LAN)** | **ALLOW** (NAT / DNS) | **ALLOW** (autenticación / consulta LDAP) | **ALLOW** (DHCP / DNS `smx-coop.local` / LAN) | **ALLOW** TCP 80, 443 (`web.smx-coop.local`) |
-| **VLAN 30 (DMZ)** | **ALLOW** (NAT / actualizaciones) | **DENY** | **DENY** | **ALLOW** (tráfico interno DMZ) |
-
----
-
-## Estructura del repositorio y evidencias
-
-- `router/dnsmasq/`: configuración de enrutamiento, DHCP y DNS interno (`smx-coop.local`).
-- `dir-mgmt/ldap/`: estructura LDIF de unidades organizativas, grupos y usuarios de OpenLDAP.
-- `web-dmz/nginx-api/`: configuración del virtual host y proxy inverso de Nginx (`smx-coop.nginx.conf`) hacia el backend `/api/contacte`.
-- `scripts/`: scripts de aprovisionamiento y automatización de servicios.
-- `docs/`: guion de pruebas de validación y registros de evidencia (`docs/evidencias_2.5/contactes_prueba.log`).
+## Estructura del Repositorio
+- `router/dnsmasq/`: Configuración de DNS y DHCP.
+- `dir-mgmt/ldap/`: Estructura LDIF (`dc=smx-coop,dc=local`), OUs, grupos y usuarios.
+- `web-dmz/nginx-api/`: Virtual host Nginx (`smx-coop.nginx.conf`), web y API de contacto.
+- `docs/`: Documentación funcional, pruebas de cliente y evidencias.
